@@ -99,6 +99,13 @@ def main(sortie):
     f.demander = lambda *a: (q.append(a), False)[1]
     f.ouvrir(src); att(200); assert len(q) == 1 and "deux versions" in q[0][0] and f.projet.total() == n0
     assert list(s2.parent.glob("*.autre*")); f.fermer_doc(); f.ouvrir(src); att(200); assert len(q) == 1; f.demander = dem
+    # machine lente : une vignette est demandée juste avant que la vue ne change de document
+    charger = v.charger; v.charger = lambda pr: (f.vignette_suivante(), charger(pr))
+    f.fermer_doc(); f.ouvrir(src); v.charger = charger
+    for _ in range(100):
+        if len(f.images) == 3: break
+        att(100)
+    assert len(f.images) == 3, ("vignettes bloquées", list(f.images))
     # --- 1.1 : lettres, répétitions, muettes, vis-à-vis, défilement
     from unittest.mock import patch
     v.cadrer("page"); v.aller(2); P = f.projet.pages[2]
@@ -157,7 +164,11 @@ def main(sortie):
     v.aller(0); clic(0, 200, 1); m = [m for m in f.projet.marques(0)][-1]; assert m[4][1] > 5, m
     f.a_annuler.trigger()
     # vignettes : suivent le volet ; plusieurs à la fois
-    f.split.setSizes([330, 850]); att(900); assert f.vignettes.iconSize().width() > 250, f.vignettes.iconSize()
+    f.split.setSizes([330, 850])
+    for _ in range(100):
+        att(100)
+        if all(f.images.get(i, (0,))[0] > 250 for i in (0, 1)): break
+    assert f.vignettes.iconSize().width() > 250, f.vignettes.iconSize()
     assert f.images[0][0] > 250 and f.images[1][0] > 250, f.images
     f.grab().save(sortie + "/12-vignettes.png"); f.split.setSizes([165, 1000]); att(300)
     for r in (1, 2): f.vignettes.item(r).setSelected(True)

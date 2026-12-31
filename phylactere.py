@@ -1521,6 +1521,7 @@ class Fenetre(QMainWindow):
         QApplication.processEvents()
         self.vue.mode = "page"
         self.vue.charger(pr)
+        self.v_encours = None        # une demande faite avant charger() n'aura pas de réponse
         QTimer.singleShot(250, self.ajuster_vignettes)     # après la planche affichée
         self.vue.setFocus()
         self.etat()
