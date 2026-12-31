@@ -1,0 +1,98 @@
+﻿PHYLACTÈRE
+==========
+Numérotation des bulles de BD dans les PDF.
+Windows 10 et 11 (64 bits), Linux (Ubuntu 22.04 et suivants, Debian 12
+et suivants).
+
+INSTALLER
+Windows, installateur : double-clic, puis suis les étapes. Si Windows
+affiche un avertissement, c'est que le logiciel n'est pas signé :
+« Informations complémentaires », puis « Exécuter quand même ».
+Windows, version portable : extrais tout le ZIP, puis lance
+Phylactere.exe. Garde le dossier « _internal » à côté.
+Linux : ouvre le fichier .deb avec ton gestionnaire de logiciels.
+
+NUMÉROTER
+Dépose un PDF dans la fenêtre et clique à côté de chaque bulle.
+Clic               poser le prochain numéro
+Ctrl + clic        poser une lettre (onomatopée non traduite)
+Clic droit (page)  insérer une bulle oubliée, répéter un numéro,
+                   planche muette, double page, page à ignorer
+Clic droit (numéro) supprimer, changer, noter une répétition
+F3                 aller à la prochaine planche non numérotée
+La liste complète est dans le menu, ou avec F1.
+
+RÉPÉTITIONS ET LETTRES
+Une répétition reprend un numéro déjà posé sur la même planche : le
+texte n'est à traduire qu'une fois. Les lettres ont leur propre suite,
+leur propre couleur, et n'apparaissent pas dans le Word.
+
+PLANCHES MUETTES ET PAGES À IGNORER
+Muette : la planche garde son numéro, et le Word indique « Page
+muette ». Ce texte se change dans les Réglages, pour chaque document
+(« No text », par exemple).
+À ignorer : couverture, pub... La page ne reçoit pas de numéro.
+Pour traiter plusieurs pages d'un coup, choisis leurs vignettes avec
+Ctrl + clic ou Maj + clic, puis fais un clic droit.
+
+AFFICHAGE
+Deux pages côte à côte (Ctrl+2). Si les pages paires et impaires sont
+mal placées, clique sur « Décaler d'une page ».
+Défilement planche par planche ou continu (Ctrl+D).
+Les vignettes suivent la largeur de leur volet.
+
+MANGA
+Le bouton Manga (Ctrl+J) lit le PDF depuis la fin et place les pages de
+droite à gauche. Le PDF exporté garde l'ordre d'origine. Si ton PDF a
+déjà ses pages dans le bon ordre, décoche « Le PDF commence par la
+fin » dans les Réglages.
+
+DU DÉBUT À LA FIN
+1. Ouvre le PDF de l'éditeur et numérote les bulles. Tout s'enregistre
+   tout seul, tu peux fermer et reprendre plus tard : rouvre le PDF.
+2. Si tu veux, crée le Word à remplir, planches et numéros en place.
+3. Une fois la traduction finie, vérifie la concordance avec le Word.
+4. Clique sur « Exporter » : tu obtiens le PDF numéroté à livrer.
+   Phylactère te prévient s'il reste des planches vides ou des numéros
+   posés presque au même endroit.
+
+Une correction après l'export ? Rouvre le PDF original (pas le _bp),
+corrige, puis exporte à nouveau.
+
+TES FICHIERS
+nom.pdf          le PDF original, jamais modifié. Garde-le.
+nom.phylactere   ton travail (numéros et réglages, sans les images),
+                 à côté du PDF. Garde-le, mais ne le livre pas.
+nom_bp.pdf       le PDF numéroté, à livrer
+nom_trad.docx    le Word à remplir
+Les projets .bp.json de Balloon Placing s'ouvrent aussi.
+
+ENREGISTREMENT ET DOSSIERS SYNCHRONISÉS
+Ton travail est enregistré en continu sur ton PC. Le fichier
+nom.phylactere, à côté du PDF, est mis à jour toutes les 3 minutes,
+avec Ctrl+S et à la fermeture. Tu peux donc travailler dans un dossier
+synchronisé (Synology, OneDrive, Dropbox...).
+Pour continuer sur un autre PC, ferme d'abord Phylactère sur le
+premier et laisse la synchronisation se terminer.
+
+CONCORDANCE AVEC LE WORD
+Le logiciel reconnaît les planches écrites seules sur une ligne (p4,
+P. 4, Page 4, Planche 4), puis le numéro de chaque bulle en début de
+ligne. Un édito ou un sommaire placé avant la première planche est
+ignoré. Il compare le nombre et les numéros des bulles, pas le sens.
+Il vérifie aussi la mention des planches muettes.
+
+MISES À JOUR
+Une fois par jour, Phylactère regarde sur GitHub s'il existe une
+nouvelle version, et te prévient par un bandeau. Rien ne s'installe
+tout seul. Tu peux désactiver cette vérification dans « À propos ».
+
+CONFIDENTIALITÉ
+Aucun document n'est transmis. La seule connexion est la recherche de
+mise à jour ci-dessus.
+
+ORIGINE ET LICENCE
+Phylactère est une version modifiée (décembre 2026, Laurent Laget) de
+Balloon Placing 1.0, conçu à l'initiative de Virgile Turier, traducteur
+de BD. Logiciel libre, GNU AGPL v3, sans garantie. Le code source est
+sur https://github.com/Quickslator/phylactere

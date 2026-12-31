@@ -1,0 +1,8 @@
+__pycache__/
+build/
+dist/
+sortie/
+*.pdf
+*.docx
+*.phylactere
+*.bp.json

@@ -1,0 +1,128 @@
+name: Compiler
+
+# Uniquement à la demande : onglet Actions, « Compiler », « Run workflow ».
+on:
+  workflow_dispatch:
+    inputs:
+      brouillon:
+        description: "Préparer un brouillon de version (à publier à la main ensuite)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r compilation/requirements.txt
+      - name: Tests du moteur
+        run: python tests/test_moteur.py
+      - name: Tests de l'interface
+        run: python tests/test_interface.py captures
+      - name: Compilation
+        run: pyinstaller --noconfirm compilation/phylactere.spec
+      - name: Fichiers joints
+        shell: bash
+        run: |
+          cp LISEZ-MOI.txt LICENSE dist/Phylactere/
+          cp -r licences dist/Phylactere/licences
+          echo "VERSION=$(python -c "import re;print(re.search(r'VERSION, BETA = \"([\d.]+)\"', open('phylactere.py', encoding='utf-8').read()).group(1))")" >> "$GITHUB_ENV"
+      - name: Le programme compilé fonctionne
+        run: |
+          $p = Start-Process dist\Phylactere\Phylactere.exe -ArgumentList '--autotest', 'essai' -PassThru -Wait
+          Get-Content essai\resultat.txt -Encoding utf8
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - name: Version portable
+        run: |
+          New-Item -ItemType Directory -Force sortie | Out-Null
+          Compress-Archive dist\Phylactere "sortie\Phylactere-$env:VERSION-Windows-portable.zip"
+      - name: Installateur
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVERSION=$env:VERSION" compilation\installateur.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: L'installateur fonctionne
+        run: |
+          Start-Process "sortie\Phylactere-$env:VERSION-Windows-installateur.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\Phylactere\Phylactere.exe"
+          if (-not (Test-Path $exe)) { $exe = "$env:ProgramFiles\Phylactere\Phylactere.exe" }
+          $p = Start-Process $exe -ArgumentList '--autotest', 'essai2' -PassThru -Wait
+          Get-Content essai2\resultat.txt -Encoding utf8
+          if ($p.ExitCode -ne 0) { exit 1 }
+          Start-Process (Join-Path (Split-Path $exe) 'unins000.exe') -ArgumentList '/VERYSILENT' -Wait
+          Start-Sleep 5
+          if (Test-Path $exe) { Write-Error 'désinstallation incomplète'; exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: sortie/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-windows
+          path: |
+            captures
+            essai/capture.png
+            essai/resultat.txt
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xkb1 libxcb-render-util0 libxcb-image0 libxcb-xinerama0
+          pip install -r requirements.txt -r compilation/requirements.txt
+      - name: Tests du moteur
+        run: python tests/test_moteur.py
+      - name: Tests de l'interface
+        run: xvfb-run -a -s "-screen 0 1400x1000x24" python tests/test_interface.py captures
+      - name: Compilation
+        run: |
+          pyinstaller --noconfirm compilation/phylactere.spec
+          cp LISEZ-MOI.txt LICENSE dist/Phylactere/
+          cp -r licences dist/Phylactere/licences
+          V=$(python -c "import re;print(re.search(r'VERSION, BETA = \"([\d.]+)\"', open('phylactere.py').read()).group(1))")
+          compilation/paquet_deb.sh "$V"
+      - name: Le paquet s'installe et fonctionne
+        run: |
+          sudo apt-get install -y -q ./sortie/*.deb
+          xvfb-run -a -s "-screen 0 1400x1000x24" phylactere --autotest essai; cat essai/resultat.txt
+          sudo apt-get remove -y -q phylactere
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: sortie/*
+          if-no-files-found: error
+
+  brouillon:
+    if: inputs.brouillon
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: fichiers
+          pattern: "{windows,linux}"
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n 's/^VERSION, BETA = "\([0-9.]*\)".*/\1/p' phylactere.py)
+          (cd fichiers && sha256sum * > SHA256.txt)
+          gh release create "v$V" --draft --target "$GITHUB_SHA" --title "Phylactère $V" --notes-file "docs/notes-$V.md" fichiers/*
